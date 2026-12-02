@@ -41,10 +41,11 @@ EXAMPLE:
 Minimum of 5 meaningful AI logs.
 -->
 
-## Entry 1: [Date]
-- **User story:**
-- **What I asked:**
-- **What the AI suggested:**
-- **What I changed or rejected, and why:**
-- **How I tested it:**
-- **What I learned:**
+
+## Entry 1: DEC 02, 2026
+- **User story:** US1–US3: Core Askly features (Ask a Question, Question Feed & Search, Answer Section)
+- **What I asked:** I uploaded our project proposal PDF and asked for help writing the User Stories and Acceptance Criteria for Askly.
+- **What the AI suggested:** It first guided me to build them one feature at a time, then gave a starter draft covering 3 core features (US1 to US3) with matching testable acceptance criteria (AC1.1 to AC3.2).
+- **What I changed or rejected, and why:** [Write what you edited here! For example: Did you keep all 3 features, rename anything, or decide to skip Login/Registration for now because we are only using plain JS and localStorage?]
+- **How I tested it:** Checked each acceptance criterion against the User Stories template to make sure every story had a matching ID (US1–US3) and a testable pass/fail condition, including empty-input checks.
+- **What I learned:** [Write 1 sentence in your own words—for example, how acceptance criteria describe what the user sees rather than how the code works.]

@@ -1,31 +1,29 @@
-# [App Name]
-<!-- About your app: what does your app do? Example: "Today's carinderia menu and orders, without paper." -->
+# Askly
+A simple, responsive question-and-answer web platform for students and teachers to ask questions, share knowledge, and learn together.
 
 ## Problem
-<!-- 1–2 sentences in bulleted form. Keep it direct. What everyday problem does your app solve? Who has this problem, and where?
-Example: Carinderia owners in Manolo Fortich write orders on paper and lose track during lunch rush. -->
+- Students and teachers often rely on manual or scattered communication to ask and answer lesson-related questions, leading to delays and lost information.
+- Students struggle to get quick, organized answers when they are not physically in the classroom or school.
 
 ## Target Users
-<!-- List 1–2 types of people who will use your app. Be specific.
-Example: Carinderia owners; customers ordering for pickup -->
+- **Students:** Learners looking for quick, clear answers about lessons, assignments, or difficult topics.
+- **Teachers:** Educators who want an organized space to answer student questions and share helpful explanations.
 
 ## Solution
-<!-- Add your solution -->
+Askly provides a central, mobile-friendly website where students can post questions by category and teachers or peers can search, browse, and post answers anytime.
 
 ## Main Feature
-<!-- The ONE thing your app must do. If you removed everything else, what's left?
-Example: Customers view today's menu; the owner adds and tracks orders. -->
+Students post lesson questions with a title and category, and teachers or classmates browse, search, and post answers to them.
 
 ## Pages
-<!-- List 3–5 pages and one line on what each page shows. Homepage and App page are required. -->
-- Homepage:
-- App page:
-- Cart or Subscription page:
-- 
+- **Homepage (`index.html`):** Introduces Askly, highlights recent or popular questions, and provides quick navigation to the main app features.
+- **App page (`feed.html` or `app.html`):** Displays the main Question Feed with search, category filters, and the Answer Section where users can reply.
+- **Ask a Question page (`ask.html`):** Provides a simple form for students to submit a new question with a title, details, and category.
+- **User Profile / Login (`profile.html` / `login.html`):** *(Optional for later — decide if you want to include these or keep your app focused on the 3 pages above!)*
 
 ## Team
-<!-- Name – role. Example: Juan Dela Cruz – Developer -->
-- 
+- Prince Mike C. Cabinum – [Add your role, e.g., Developer / UI Designer]
+- Fresian Redg B. Ronquillo – [Add partner's role, e.g., Developer / Documentation]
 
 ## Live Link
 <!-- Add your GitHub Pages link once deployed. -->

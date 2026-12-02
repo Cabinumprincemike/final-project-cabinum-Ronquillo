@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Askly - Student Q&amp;A</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="container">
+    <section class="ask-section">
+      <h2>Ask a Question</h2>
+      <form id="question-form">
+        <label for="question-title">Question Title</label>
+        <input type="text" id="question-title" placeholder="e.g., What is the difference between HTML and CSS?">
+
+        <label for="question-details">Details (Optional)</label>
+        <textarea id="question-details" rows="3" placeholder="Add extra context, code, or examples..."></textarea>
+
+        <label for="question-category">Category</label>
+        <select id="question-category">
+          <option value="Education">Education</option>
+          <option value="Technology">Technology</option>
+          <option value="Science">Science</option>
+          <option value="General">General</option>
+        </select>
+
+        <p id="error-message" class="error-text" role="alert"></p>
+        <button type="submit">Submit Question</button>
+      </form>
+    </section>
+
+    <section class="feed-section">
+      <h2>Question Feed</h2>
+      <label for="search-input">Search Questions</label>
+      <input type="search" id="search-input" placeholder="Search by keyword in title or details...">
+
+      <label for="category-filter">Filter by Category</label>
+      <select id="category-filter">
+        <option value="All">All Categories</option>
+        <option value="Education">Education</option>
+        <option value="Technology">Technology</option>
+        <option value="Science">Science</option>
+        <option value="General">General</option>
+      </select>
+
+      <div id="question-feed"></div>
+    </section>
+  </main>
+  <script src="script.js" defer></script>
+</body>
+</html>
