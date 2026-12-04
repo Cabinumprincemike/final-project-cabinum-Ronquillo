@@ -1,4 +1,6 @@
-// 1. DOM Element References
+// ======================
+// DOM Elements
+// ======================
 const questionForm = document.getElementById("question-form");
 const titleInput = document.getElementById("question-title");
 const detailsInput = document.getElementById("question-details");
@@ -8,196 +10,431 @@ const searchInput = document.getElementById("search-input");
 const categoryFilter = document.getElementById("category-filter");
 const questionFeed = document.getElementById("question-feed");
 
-// 2. Application State
-let questions = JSON.parse(localStorage.getItem("askly_questions")) || [];
+const authArea = document.getElementById("auth-area");
+const authModal = document.getElementById("auth-modal");
+const closeModalBtn = document.getElementById("close-modal");
+const loginView = document.getElementById("login-view");
+const registerView = document.getElementById("register-view");
+const showRegisterLink = document.getElementById("show-register");
+const showLoginLink = document.getElementById("show-login");
+const loginForm = document.getElementById("login-form");
+const registerForm = document.getElementById("register-form");
+const loginError = document.getElementById("login-error");
+const registerError = document.getElementById("register-error");
 
-// 3. Storage & Data Helpers
+const profileSection = document.getElementById("profile-section");
+const profileUsername = document.getElementById("profile-username");
+const profileDisplayName = document.getElementById("profile-display-name");
+const profileRole = document.getElementById("profile-role");
+const profileQuestionsCount = document.getElementById("profile-questions-count");
+const profileAvatar = document.getElementById("profile-avatar");
+const logoutBtn = document.getElementById("logout-btn");
+const askLoginPrompt = document.getElementById("ask-login-prompt");
+
+// ======================
+// State
+// ======================
+let questions = JSON.parse(localStorage.getItem("askly_questions")) || [];
+let users = JSON.parse(localStorage.getItem("askly_users")) || [];
+let currentUser = JSON.parse(localStorage.getItem("askly_currentUser")) || null;
+
+// Ensure every question has an answers array
+questions = questions.map(q => {
+  if (!Array.isArray(q.answers)) q.answers = [];
+  return q;
+});
+
+// ======================
+// Storage Helpers
+// ======================
 function saveQuestions() {
   localStorage.setItem("askly_questions", JSON.stringify(questions));
 }
+function saveUsers() {
+  localStorage.setItem("askly_users", JSON.stringify(users));
+}
+function saveCurrentUser() {
+  if (currentUser) {
+    localStorage.setItem("askly_currentUser", JSON.stringify(currentUser));
+  } else {
+    localStorage.removeItem("askly_currentUser");
+  }
+}
 
+// ======================
+// Auth UI
+// ======================
+function openAuthModal(showRegister = false) {
+  authModal.classList.remove("hidden");
+  if (showRegister) {
+    loginView.classList.add("hidden");
+    registerView.classList.remove("hidden");
+  } else {
+    registerView.classList.add("hidden");
+    loginView.classList.remove("hidden");
+  }
+  loginError.textContent = "";
+  registerError.textContent = "";
+}
+
+function closeAuthModal() {
+  authModal.classList.add("hidden");
+  loginForm.reset();
+  registerForm.reset();
+  // Reset role radio to student
+  const studentRadio = document.querySelector('input[name="role"][value="student"]');
+  if (studentRadio) studentRadio.checked = true;
+}
+
+function updateAuthUI() {
+  authArea.innerHTML = "";
+
+  if (currentUser) {
+    const initial = (currentUser.displayName || currentUser.username).charAt(0).toUpperCase();
+    const roleClass = currentUser.role === "teacher" ? "teacher" : "student";
+    const roleLabel = currentUser.role === "teacher" ? "Teacher" : "Student";
+
+    authArea.innerHTML = `
+      <div class="user-info">
+        <div class="user-meta">
+          <strong>${escapeHtml(currentUser.displayName || currentUser.username)}</strong>
+          <span class="author-role ${roleClass}">${roleLabel}</span>
+        </div>
+        <div class="avatar-sm">${initial}</div>
+        <button id="profile-btn" class="auth-btn secondary">Profile</button>
+      </div>
+    `;
+
+    document.getElementById("profile-btn").addEventListener("click", () => {
+      profileSection.classList.toggle("hidden");
+      updateProfileSection();
+    });
+
+    updateProfileSection();
+    askLoginPrompt.classList.add("hidden");
+    questionForm.classList.remove("hidden");
+  } else {
+    authArea.innerHTML = `<button id="login-btn" class="auth-btn">Log In</button>`;
+    document.getElementById("login-btn").addEventListener("click", () => openAuthModal(false));
+
+    profileSection.classList.add("hidden");
+    askLoginPrompt.classList.remove("hidden");
+    questionForm.classList.add("hidden");
+  }
+}
+
+function updateProfileSection() {
+  if (!currentUser) return;
+
+  const name = currentUser.displayName || currentUser.username;
+  profileDisplayName.textContent = name;
+  profileUsername.textContent = currentUser.username;
+  profileAvatar.textContent = name.charAt(0).toUpperCase();
+
+  const role = currentUser.role || "student";
+  profileRole.textContent = role.charAt(0).toUpperCase() + role.slice(1);
+  profileRole.className = "role-badge " + role;
+
+  const count = questions.filter(q => q.author === currentUser.username).length;
+  profileQuestionsCount.textContent = count;
+}
+
+// ======================
+// Auth Events
+// ======================
+closeModalBtn.addEventListener("click", closeAuthModal);
+authModal.addEventListener("click", e => {
+  if (e.target === authModal) closeAuthModal();
+});
+
+showRegisterLink.addEventListener("click", e => {
+  e.preventDefault();
+  loginView.classList.add("hidden");
+  registerView.classList.remove("hidden");
+  loginError.textContent = "";
+  registerError.textContent = "";
+});
+
+showLoginLink.addEventListener("click", e => {
+  e.preventDefault();
+  registerView.classList.add("hidden");
+  loginView.classList.remove("hidden");
+  loginError.textContent = "";
+  registerError.textContent = "";
+});
+
+// Register
+registerForm.addEventListener("submit", e => {
+  e.preventDefault();
+  const username = document.getElementById("reg-username").value.trim().toLowerCase();
+  const password = document.getElementById("reg-password").value;
+  const displayName = document.getElementById("reg-display").value.trim();
+  const role = document.querySelector('input[name="role"]:checked').value;
+
+  if (!username) {
+    registerError.textContent = "Username is required";
+    return;
+  }
+  if (users.some(u => u.username === username)) {
+    registerError.textContent = "Username already taken";
+    return;
+  }
+  if (password.length < 4) {
+    registerError.textContent = "Password must be at least 4 characters";
+    return;
+  }
+
+  const newUser = {
+    username,
+    password, // Note: plain text for demo only – never do this in production
+    displayName: displayName || username,
+    role
+  };
+
+  users.push(newUser);
+  saveUsers();
+
+  currentUser = {
+    username: newUser.username,
+    displayName: newUser.displayName,
+    role: newUser.role
+  };
+  saveCurrentUser();
+
+  closeAuthModal();
+  updateAuthUI();
+  renderQuestions();
+});
+
+// Login
+loginForm.addEventListener("submit", e => {
+  e.preventDefault();
+  const username = document.getElementById("login-username").value.trim().toLowerCase();
+  const password = document.getElementById("login-password").value;
+
+  const user = users.find(u => u.username === username && u.password === password);
+  if (!user) {
+    loginError.textContent = "Invalid username or password";
+    return;
+  }
+
+  currentUser = {
+    username: user.username,
+    displayName: user.displayName,
+    role: user.role || "student"
+  };
+  saveCurrentUser();
+
+  closeAuthModal();
+  updateAuthUI();
+  renderQuestions();
+});
+
+// Logout
+logoutBtn.addEventListener("click", () => {
+  currentUser = null;
+  saveCurrentUser();
+  updateAuthUI();
+  renderQuestions();
+});
+
+// Open login (delegated)
+document.addEventListener("click", e => {
+  if (e.target.classList.contains("open-login")) {
+    e.preventDefault();
+    openAuthModal(false);
+  }
+});
+
+// ======================
+// Questions Logic
+// ======================
 function deleteQuestion(id) {
-  questions = questions.filter(function (q) {
-    return q.id !== id;
+  questions = questions.filter(q => q.id !== id);
+  saveQuestions();
+  renderQuestions();
+  updateProfileSection();
+}
+
+function addAnswer(questionId, text) {
+  const question = questions.find(q => q.id === questionId);
+  if (!question || !currentUser) return;
+
+  question.answers.push({
+    text,
+    author: currentUser.username,
+    displayName: currentUser.displayName,
+    role: currentUser.role,
+    createdAt: new Date().toISOString()
   });
+
   saveQuestions();
   renderQuestions();
 }
 
-function addAnswer(questionId, answerText) {
-  const targetQuestion = questions.find(function (q) {
-    return q.id === questionId;
-  });
-  if (!targetQuestion) return;
+questionForm.addEventListener("submit", e => {
+  e.preventDefault();
+  if (!currentUser) return;
 
-  targetQuestion.answers.push(answerText);
-  saveQuestions();
-  renderQuestions();
-}
-
-// 4. Event Listeners
-questionForm.addEventListener("submit", function (event) {
-  event.preventDefault();
   const title = titleInput.value.trim();
   const details = detailsInput.value.trim();
 
-  if (title === "") {
+  if (!title) {
     errorMessage.textContent = "Please enter a question title";
+    titleInput.focus();
     return;
   }
 
   errorMessage.textContent = "";
-  const newQuestion = {
-    id: Date.now(),
-    title: title,
-    details: details,
-    category: categorySelect.value,
-    answers: [],
-  };
 
-  questions.unshift(newQuestion);
+  questions.unshift({
+    id: Date.now(),
+    title,
+    details,
+    category: categorySelect.value,
+    author: currentUser.username,
+    displayName: currentUser.displayName,
+    role: currentUser.role,
+    answers: [],
+    createdAt: new Date().toISOString()
+  });
+
   saveQuestions();
   questionForm.reset();
   renderQuestions();
+  updateProfileSection();
 });
 
-searchInput.addEventListener("input", function () {
-  renderQuestions();
-});
+searchInput.addEventListener("input", renderQuestions);
+categoryFilter.addEventListener("change", renderQuestions);
 
-categoryFilter.addEventListener("change", function () {
-  renderQuestions();
-});
+// Simple HTML escape to prevent XSS from user content
+function escapeHtml(text) {
+  const div = document.createElement("div");
+  div.textContent = text;
+  return div.innerHTML;
+}
 
-// 5. Feed Rendering
+// ======================
+// Render Questions
+// ======================
 function renderQuestions() {
   questionFeed.innerHTML = "";
 
   if (questions.length === 0) {
-    const emptyEl = document.createElement("p");
-    emptyEl.className = "empty-message";
-    emptyEl.textContent = "No questions posted yet.";
-    questionFeed.appendChild(emptyEl);
+    questionFeed.innerHTML = `<p class="empty-message">No questions yet. Be the first to ask! 🚀</p>`;
     return;
   }
 
   const query = searchInput.value.trim().toLowerCase();
   const selectedCategory = categoryFilter.value;
 
-  const filteredQuestions = questions.filter(function (q) {
-    const titleMatch = q.title.toLowerCase().includes(query);
-    const detailsMatch = (q.details || "").toLowerCase().includes(query);
-    const keywordMatch = titleMatch || detailsMatch;
-
-    const categoryMatch =
-      selectedCategory === "All" || q.category === selectedCategory;
-
-    return keywordMatch && categoryMatch;
+  const filtered = questions.filter(q => {
+    const matchTitle = q.title.toLowerCase().includes(query);
+    const matchDetails = (q.details || "").toLowerCase().includes(query);
+    const matchCategory = selectedCategory === "All" || q.category === selectedCategory;
+    return (matchTitle || matchDetails) && matchCategory;
   });
 
-  if (filteredQuestions.length === 0) {
-    const noMatchEl = document.createElement("p");
-    noMatchEl.className = "empty-message";
-    noMatchEl.textContent = "No matching questions found.";
-    questionFeed.appendChild(noMatchEl);
+  if (filtered.length === 0) {
+    questionFeed.innerHTML = `<p class="empty-message">No matching questions found.</p>`;
     return;
   }
 
-  filteredQuestions.forEach(function (q) {
+  filtered.forEach(q => {
     const card = document.createElement("article");
     card.className = "question-card";
 
-    const titleEl = document.createElement("h3");
-    titleEl.textContent = q.title;
-    card.appendChild(titleEl);
+    const roleClass = (q.role || "student") === "teacher" ? "teacher" : "student";
+    const roleLabel = roleClass === "teacher" ? "Teacher" : "Student";
 
-    if (q.details) {
-      const detailsEl = document.createElement("p");
-      detailsEl.className = "question-details";
-      detailsEl.textContent = q.details;
-      card.appendChild(detailsEl);
+    card.innerHTML = `
+      <h3>${escapeHtml(q.title)}</h3>
+      ${q.details ? `<p class="question-details">${escapeHtml(q.details)}</p>` : ""}
+      <div class="meta-line">
+        <span class="category-badge">${escapeHtml(q.category)}</span>
+        <span>by <span class="author">${escapeHtml(q.displayName || q.author)}</span>
+        <span class="author-role ${roleClass}">${roleLabel}</span></span>
+        <span>• ${q.answers.length} ${q.answers.length === 1 ? "answer" : "answers"}</span>
+      </div>
+    `;
+
+    if (currentUser && q.author === currentUser.username) {
+      const delBtn = document.createElement("button");
+      delBtn.className = "delete-btn";
+      delBtn.textContent = "Delete";
+      delBtn.onclick = () => {
+        if (confirm("Delete this question?")) deleteQuestion(q.id);
+      };
+      card.appendChild(delBtn);
     }
 
-    const metaEl = document.createElement("p");
-
-    const badgeEl = document.createElement("span");
-    badgeEl.className = "category-badge";
-    badgeEl.textContent = q.category || "General";
-
-    const answerLabel = q.answers.length === 1 ? "answer" : "answers";
-    const countText = document.createTextNode(
-      `• ${q.answers.length} ${answerLabel}`,
-    );
-    metaEl.append(badgeEl, countText);
-
-    const deleteBtn = document.createElement("button");
-    deleteBtn.type = "button";
-    deleteBtn.className = "delete-btn";
-    deleteBtn.textContent = "Delete";
-    deleteBtn.addEventListener("click", function () {
-      deleteQuestion(q.id);
-    });
-
+    // Answers
     const answersSection = document.createElement("div");
     answersSection.className = "answers-section";
-
-    const answersHeading = document.createElement("h4");
-    answersHeading.className = "answers-heading";
-    answersHeading.textContent = `Answers (${q.answers.length})`;
-    answersSection.appendChild(answersHeading);
+    answersSection.innerHTML = `<div class="answers-heading">Answers (${q.answers.length})</div>`;
 
     if (q.answers.length === 0) {
-      const noAnswersEl = document.createElement("p");
-      noAnswersEl.className = "empty-message";
-      noAnswersEl.textContent = "No answers yet. Be the first to reply!";
-      answersSection.appendChild(noAnswersEl);
+      answersSection.innerHTML += `<p class="empty-message" style="padding:12px 0">No answers yet</p>`;
     } else {
-      q.answers.forEach(function (answerText) {
-        const answerEl = document.createElement("p");
-        answerEl.className = "answer-item";
-        answerEl.textContent = answerText;
-        answersSection.appendChild(answerEl);
+      q.answers.forEach(ans => {
+        const ansRole = (ans.role || "student") === "teacher" ? "teacher" : "student";
+        const ansLabel = ansRole === "teacher" ? "Teacher" : "Student";
+        const div = document.createElement("div");
+        div.className = "answer-item";
+        const answerText = typeof ans === "string" ? ans : (ans.text || "");
+        div.innerHTML = `
+          <div class="answer-author">
+            ${escapeHtml(ans.displayName || ans.author || "Anonymous")}
+            <span class="author-role ${ansRole}">${ansLabel}</span>
+          </div>
+          <div>${escapeHtml(answerText)}</div>
+        `;
+        answersSection.appendChild(div);
       });
     }
 
-    const answerForm = document.createElement("form");
-    answerForm.className = "answer-form";
+    if (currentUser) {
+      const form = document.createElement("form");
+      form.className = "answer-form";
+      form.innerHTML = `
+        <input type="text" class="answer-input" placeholder="Write a helpful answer...">
+        <p class="error-text"></p>
+        <button type="submit" class="btn btn-primary post-answer-btn">Post Answer</button>
+      `;
+      form.onsubmit = e => {
+        e.preventDefault();
+        const input = form.querySelector(".answer-input");
+        const err = form.querySelector(".error-text");
+        const text = input.value.trim();
+        if (!text) {
+          err.textContent = "Please write an answer";
+          return;
+        }
+        err.textContent = "";
+        addAnswer(q.id, text);
+      };
+      answersSection.appendChild(form);
+    } else {
+      const loginPrompt = document.createElement("div");
+      loginPrompt.className = "login-prompt";
+      loginPrompt.style.marginTop = "14px";
+      loginPrompt.innerHTML = `
+        <div class="prompt-content">
+          <span>💬</span>
+          <div>Please <a href="#" class="open-login">log in</a> to answer this question.</div>
+        </div>
+      `;
+      answersSection.appendChild(loginPrompt);
+    }
 
-    const answerInput = document.createElement("input");
-    answerInput.type = "text";
-    answerInput.className = "answer-input";
-    answerInput.placeholder = "Write a helpful answer...";
-    answerInput.setAttribute("aria-label", "Answer for " + q.title);
-
-    const answerError = document.createElement("p");
-    answerError.className = "error-text";
-    answerError.setAttribute("role", "alert");
-
-    const postBtn = document.createElement("button");
-    postBtn.type = "submit";
-    postBtn.className = "post-answer-btn";
-    postBtn.textContent = "Post Answer";
-
-    answerForm.addEventListener("submit", function (event) {
-      event.preventDefault();
-      const trimmedAnswer = answerInput.value.trim();
-
-      if (trimmedAnswer === "") {
-        answerError.textContent = "Please enter an answer";
-        return;
-      }
-
-      answerError.textContent = "";
-      addAnswer(q.id, trimmedAnswer);
-    });
-
-    answerForm.append(answerInput, answerError, postBtn);
-    answersSection.appendChild(answerForm);
-
-    card.append(metaEl, deleteBtn, answersSection);
+    card.appendChild(answersSection);
     questionFeed.appendChild(card);
   });
 }
 
-// 6. Initial Render
+// ======================
+// Initialize
+// ======================
+updateAuthUI();
 renderQuestions();

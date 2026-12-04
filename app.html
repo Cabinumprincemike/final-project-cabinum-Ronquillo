@@ -1,52 +1,189 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Askly - Student Q&amp;A</title>
-  <link rel="stylesheet" href="styles.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Askly - Student & Teacher Q&A</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-  <main class="container">
-    <section class="ask-section">
-      <h2>Ask a Question</h2>
-      <form id="question-form">
-        <label for="question-title">Question Title</label>
-        <input type="text" id="question-title" placeholder="e.g., What is the difference between HTML and CSS?">
+  <div class="app">
+    <!-- Top Navigation -->
+    <header class="top-nav">
+      <div class="nav-left">
+        <div class="logo">
+          <div class="logo-icon">A</div>
+          <span>Askly</span>
+        </div>
+      </div>
+      <div class="nav-right" id="auth-area">
+        <!-- Filled by JS -->
+      </div>
+    </header>
 
-        <label for="question-details">Details (Optional)</label>
-        <textarea id="question-details" rows="3" placeholder="Add extra context, code, or examples..."></textarea>
+    <main class="main-content">
+      <!-- Auth Modal -->
+      <div id="auth-modal" class="modal hidden">
+        <div class="modal-content auth-modal">
+          <button id="close-modal" class="close-btn">&times;</button>
 
-        <label for="question-category">Category</label>
-        <select id="question-category">
-          <option value="Education">Education</option>
-          <option value="Technology">Technology</option>
-          <option value="Science">Science</option>
-          <option value="General">General</option>
-        </select>
+          <!-- Login View -->
+          <div id="login-view" class="auth-view">
+            <div class="auth-header">
+              <h2>Welcome back!</h2>
+              <p>Log in to continue your learning journey</p>
+            </div>
+            <form id="login-form">
+              <div class="form-group">
+                <label>Username</label>
+                <input type="text" id="login-username" placeholder="Enter your username" required>
+              </div>
+              <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="login-password" placeholder="Enter your password" required>
+              </div>
+              <p id="login-error" class="error-text"></p>
+              <button type="submit" class="btn btn-primary btn-block">Log In</button>
+            </form>
+            <p class="switch-auth">Don't have an account? <a href="#" id="show-register">Sign up</a></p>
+          </div>
 
-        <p id="error-message" class="error-text" role="alert"></p>
-        <button type="submit">Submit Question</button>
-      </form>
-    </section>
+          <!-- Register View -->
+          <div id="register-view" class="auth-view hidden">
+            <div class="auth-header">
+              <h2>Create your account</h2>
+              <p>Join as a Student or Teacher</p>
+            </div>
+            <form id="register-form">
+              <div class="form-group">
+                <label>Username</label>
+                <input type="text" id="reg-username" placeholder="Choose a username" required>
+              </div>
+              <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="reg-password" placeholder="At least 4 characters" minlength="4" required>
+              </div>
+              <div class="form-group">
+                <label>Display Name <span class="optional">(optional)</span></label>
+                <input type="text" id="reg-display" placeholder="How others will see you">
+              </div>
+              <div class="form-group">
+                <label>I am a...</label>
+                <div class="role-options">
+                  <label class="role-option">
+                    <input type="radio" name="role" value="student" checked>
+                    <div class="role-card student">
+                      <span class="role-icon">🎓</span>
+                      <span>Student</span>
+                    </div>
+                  </label>
+                  <label class="role-option">
+                    <input type="radio" name="role" value="teacher">
+                    <div class="role-card teacher">
+                      <span class="role-icon">👩‍🏫</span>
+                      <span>Teacher</span>
+                    </div>
+                  </label>
+                </div>
+              </div>
+              <p id="register-error" class="error-text"></p>
+              <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+            </form>
+            <p class="switch-auth">Already have an account? <a href="#" id="show-login">Log in</a></p>
+          </div>
+        </div>
+      </div>
 
-    <section class="feed-section">
-      <h2>Question Feed</h2>
-      <label for="search-input">Search Questions</label>
-      <input type="search" id="search-input" placeholder="Search by keyword in title or details...">
+      <!-- Profile Section -->
+      <section id="profile-section" class="card profile-section hidden">
+        <div class="section-header">
+          <h2>My Profile</h2>
+        </div>
+        <div class="profile-grid">
+          <div class="profile-info">
+            <div class="avatar" id="profile-avatar">A</div>
+            <div>
+              <h3 id="profile-display-name">User</h3>
+              <p class="username">@<span id="profile-username"></span></p>
+              <span id="profile-role" class="role-badge"></span>
+            </div>
+          </div>
+          <div class="stats-row">
+            <div class="stat-card">
+              <div class="stat-number" id="profile-questions-count">0</div>
+              <div class="stat-label">Questions</div>
+            </div>
+          </div>
+        </div>
+        <button id="logout-btn" class="btn btn-outline-danger">Log Out</button>
+      </section>
 
-      <label for="category-filter">Filter by Category</label>
-      <select id="category-filter">
-        <option value="All">All Categories</option>
-        <option value="Education">Education</option>
-        <option value="Technology">Technology</option>
-        <option value="Science">Science</option>
-        <option value="General">General</option>
-      </select>
+      <!-- Ask Question -->
+      <section class="card">
+        <div class="section-header">
+          <h2>Ask a Question</h2>
+        </div>
 
-      <div id="question-feed"></div>
-    </section>
-  </main>
-  <script src="script.js" defer></script>
+        <div id="ask-login-prompt" class="login-prompt hidden">
+          <div class="prompt-content">
+            <span class="prompt-icon">🔒</span>
+            <div>
+              <strong>Login required</strong>
+              <p>Please <a href="#" class="open-login">log in</a> to ask a question.</p>
+            </div>
+          </div>
+        </div>
+
+        <form id="question-form" class="hidden">
+          <div class="form-group">
+            <label for="question-title">Question Title</label>
+            <input type="text" id="question-title" placeholder="What's your question?" required>
+          </div>
+          <div class="form-group">
+            <label for="question-details">Details <span class="optional">(optional)</span></label>
+            <textarea id="question-details" rows="3" placeholder="Add more context or examples..."></textarea>
+          </div>
+          <div class="form-group">
+            <label for="question-category">Category</label>
+            <select id="question-category">
+              <option value="Education">📚 Education</option>
+              <option value="Technology">💻 Technology</option>
+              <option value="Science">🔬 Science</option>
+              <option value="General">🌐 General</option>
+            </select>
+          </div>
+          <p id="error-message" class="error-text"></p>
+          <button type="submit" class="btn btn-primary">Post Question</button>
+        </form>
+      </section>
+
+      <!-- Feed -->
+      <section class="card">
+        <div class="section-header">
+          <h2>Question Feed</h2>
+        </div>
+
+        <div class="filters">
+          <div class="form-group">
+            <input type="search" id="search-input" placeholder="🔍 Search questions...">
+          </div>
+          <div class="form-group">
+            <select id="category-filter">
+              <option value="All">All Categories</option>
+              <option value="Education">Education</option>
+              <option value="Technology">Technology</option>
+              <option value="Science">Science</option>
+              <option value="General">General</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="question-feed"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
 </body>
 </html>
