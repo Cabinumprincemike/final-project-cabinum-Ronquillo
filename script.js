@@ -256,15 +256,16 @@ function deleteQuestion(id) {
   updateProfileSection();
 }
 
-function addAnswer(questionId, text) {
+function addAnswer(questionId, text, isAnonymous = false) {
   const question = questions.find(q => q.id === questionId);
   if (!question || !currentUser) return;
 
   question.answers.push({
     text,
-    author: currentUser.username,
-    displayName: currentUser.displayName,
-    role: currentUser.role,
+    author: currentUser.username,          // keep real author for ownership
+    displayName: isAnonymous ? "Anonymous" : currentUser.displayName,
+    role: isAnonymous ? "anonymous" : currentUser.role,
+    isAnonymous: isAnonymous,
     createdAt: new Date().toISOString()
   });
 
@@ -278,6 +279,7 @@ questionForm.addEventListener("submit", e => {
 
   const title = titleInput.value.trim();
   const details = detailsInput.value.trim();
+  const isAnonymous = document.getElementById("question-anonymous").checked;
 
   if (!title) {
     errorMessage.textContent = "Please enter a question title";
@@ -292,15 +294,18 @@ questionForm.addEventListener("submit", e => {
     title,
     details,
     category: categorySelect.value,
-    author: currentUser.username,
-    displayName: currentUser.displayName,
-    role: currentUser.role,
+    author: currentUser.username,                 // keep real author for ownership & delete
+    displayName: isAnonymous ? "Anonymous" : currentUser.displayName,
+    role: isAnonymous ? "anonymous" : currentUser.role,
+    isAnonymous: isAnonymous,
     answers: [],
     createdAt: new Date().toISOString()
   });
 
   saveQuestions();
   questionForm.reset();
+  // Reset checkbox explicitly
+  document.getElementById("question-anonymous").checked = false;
   renderQuestions();
   updateProfileSection();
 });
@@ -345,8 +350,19 @@ function renderQuestions() {
     const card = document.createElement("article");
     card.className = "question-card";
 
-    const roleClass = (q.role || "student") === "teacher" ? "teacher" : "student";
-    const roleLabel = roleClass === "teacher" ? "Teacher" : "Student";
+    const isAnonymousQ = q.isAnonymous || q.role === "anonymous" || q.displayName === "Anonymous";
+    let roleClass, roleLabel;
+
+    if (isAnonymousQ) {
+      roleClass = "anonymous";
+      roleLabel = "Anonymous";
+    } else if ((q.role || "student") === "teacher") {
+      roleClass = "teacher";
+      roleLabel = "Teacher";
+    } else {
+      roleClass = "student";
+      roleLabel = "Student";
+    }
 
     card.innerHTML = `
       <h3>${escapeHtml(q.title)}</h3>
@@ -359,6 +375,7 @@ function renderQuestions() {
       </div>
     `;
 
+    // Still allow the real author to delete even if posted as Anonymous
     if (currentUser && q.author === currentUser.username) {
       const delBtn = document.createElement("button");
       delBtn.className = "delete-btn";
@@ -378,8 +395,20 @@ function renderQuestions() {
       answersSection.innerHTML += `<p class="empty-message" style="padding:12px 0">No answers yet</p>`;
     } else {
       q.answers.forEach(ans => {
-        const ansRole = (ans.role || "student") === "teacher" ? "teacher" : "student";
-        const ansLabel = ansRole === "teacher" ? "Teacher" : "Student";
+        const isAnonymousA = ans.isAnonymous || ans.role === "anonymous" || ans.displayName === "Anonymous";
+        let ansRole, ansLabel;
+
+        if (isAnonymousA) {
+          ansRole = "anonymous";
+          ansLabel = "Anonymous";
+        } else if ((ans.role || "student") === "teacher") {
+          ansRole = "teacher";
+          ansLabel = "Teacher";
+        } else {
+          ansRole = "student";
+          ansLabel = "Student";
+        }
+
         const div = document.createElement("div");
         div.className = "answer-item";
         const answerText = typeof ans === "string" ? ans : (ans.text || "");
@@ -399,6 +428,10 @@ function renderQuestions() {
       form.className = "answer-form";
       form.innerHTML = `
         <input type="text" class="answer-input" placeholder="Write a helpful answer...">
+        <label class="checkbox-label" style="margin-top:8px;">
+          <input type="checkbox" class="answer-anonymous">
+          <span>Post as Anonymous</span>
+        </label>
         <p class="error-text"></p>
         <button type="submit" class="btn btn-primary post-answer-btn">Post Answer</button>
       `;
@@ -406,13 +439,14 @@ function renderQuestions() {
         e.preventDefault();
         const input = form.querySelector(".answer-input");
         const err = form.querySelector(".error-text");
+        const isAnonymous = form.querySelector(".answer-anonymous").checked;
         const text = input.value.trim();
         if (!text) {
           err.textContent = "Please write an answer";
           return;
         }
         err.textContent = "";
-        addAnswer(q.id, text);
+        addAnswer(q.id, text, isAnonymous);
       };
       answersSection.appendChild(form);
     } else {
