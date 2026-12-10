@@ -1,195 +1,1194 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Askly - Student & Teacher Q&A</title>
-  <link rel="stylesheet" href="styles.css" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Askly - Student Q&amp;A</title>
+  <style>
+    /* Page & Layout */
+    body {
+      margin: 0;
+      background: linear-gradient(180deg, #f5f3ff 0%, #eef2ff 50%, #fdf4ff 100%);
+      min-height: 100vh;
+      color: #1e1b4b;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Animated Floating Question Marks Background */
+    .floating-bg {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .floating-q {
+      position: absolute;
+      bottom: -80px;
+      font-weight: 800;
+      user-select: none;
+      opacity: 0;
+      animation: floatUp linear infinite;
+    }
+
+    @keyframes floatUp {
+      0% {
+        transform: translateY(0) rotate(0deg) scale(0.9);
+        opacity: 0;
+      }
+      15% {
+        opacity: var(--max-opacity, 0.16);
+      }
+      85% {
+        opacity: var(--max-opacity, 0.16);
+      }
+      100% {
+        transform: translateY(-115vh) rotate(360deg) scale(1.1);
+        opacity: 0;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .floating-q {
+        animation: none;
+        opacity: 0.1;
+        bottom: auto;
+      }
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 20px 16px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(135deg, #7c3aed 0%, #6366f1 55%, #ec4899 100%);
+      color: #ffffff;
+      padding: 18px 20px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 12px rgba(124, 58, 237, 0.25);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 26px;
+      letter-spacing: -0.5px;
+    }
+
+    header p {
+      margin: 4px 0 0 0;
+      font-size: 14px;
+      color: #f3e8ff;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .header-btn {
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #4c1d95;
+      background-color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .header-btn:hover {
+      background-color: #f3e8ff;
+    }
+
+    .header-btn.logout-btn {
+      color: #ffffff;
+      background-color: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+    }
+
+    .header-btn.logout-btn:hover {
+      background-color: rgba(255, 255, 255, 0.3);
+    }
+
+    /* Sections & Cards */
+    .card-box,
+    .ask-section,
+    .feed-section {
+      background-color: rgba(255, 255, 255, 0.96);
+      border: 1px solid #e9d5ff;
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 6px rgba(109, 40, 217, 0.06);
+    }
+
+    h2 {
+      margin: 0 0 14px 0;
+      font-size: 18px;
+      color: #4c1d95;
+    }
+
+    /* Auth Tabs */
+    .auth-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .auth-tab {
+      flex: 1;
+      padding: 9px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #6d28d9;
+      background-color: #f5f3ff;
+      border: 1px solid #d8b4fe;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .auth-tab.active {
+      color: #ffffff;
+      background: linear-gradient(135deg, #7c3aed, #6366f1);
+      border-color: transparent;
+    }
+
+    /* Forms & Inputs */
+    .stacked-form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      color: #4c1d95;
+      margin-bottom: 4px;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    input[type="search"],
+    textarea,
+    select {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 10px 12px;
+      font-size: 16px;
+      font-family: inherit;
+      color: #1e1b4b;
+      background-color: #faf5ff;
+      border: 1px solid #d8b4fe;
+      border-radius: 8px;
+      transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input:focus,
+    textarea:focus,
+    select:focus {
+      outline: none;
+      background-color: #ffffff;
+      border-color: #7c3aed;
+      box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.18);
+    }
+
+    /* Anonymous Checkbox Row */
+    .checkbox-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #4c1d95;
+      cursor: pointer;
+      margin: 2px 0;
+    }
+
+    .checkbox-label input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: #7c3aed;
+      cursor: pointer;
+    }
+
+    .primary-btn {
+      padding: 11px 16px;
+      font-size: 16px;
+      font-family: inherit;
+      font-weight: 600;
+      color: #ffffff;
+      background: linear-gradient(135deg, #7c3aed, #6366f1);
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+
+    .primary-btn:hover {
+      opacity: 0.92;
+    }
+
+    .error-text {
+      color: #be123c;
+      font-size: 14px;
+      margin: 0;
+    }
+
+    .success-text {
+      color: #047857;
+      font-size: 14px;
+      margin: 0;
+    }
+
+    /* Profile Card */
+    .profile-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .avatar-circle {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #7c3aed, #ec4899);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .profile-info h3 {
+      margin: 0;
+      color: #2e1065;
+      font-size: 18px;
+    }
+
+    .profile-info p {
+      margin: 3px 0 0 0;
+      font-size: 14px;
+      color: #6b7280;
+    }
+
+    .profile-stats {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat-pill {
+      flex: 1;
+      background-color: #f5f3ff;
+      border: 1px solid #e9d5ff;
+      border-radius: 8px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .stat-pill strong {
+      display: block;
+      font-size: 18px;
+      color: #6d28d9;
+    }
+
+    .stat-pill span {
+      font-size: 12px;
+      color: #4b5563;
+    }
+
+    /* Feed Filters */
+    #search-input,
+    #category-filter {
+      margin-bottom: 14px;
+    }
+
+    .empty-message {
+      color: #6b7280;
+      font-style: italic;
+    }
+
+    /* Question Cards */
+    .question-card {
+      background-color: #ffffff;
+      border: 1px solid #e9d5ff;
+      border-left: 4px solid #7c3aed;
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 14px;
+      overflow-wrap: break-word;
+      box-shadow: 0 1px 3px rgba(109, 40, 217, 0.05);
+    }
+
+    .question-card h3 {
+      margin: 0 0 6px 0;
+      color: #2e1065;
+      font-size: 17px;
+    }
+
+    .question-details {
+      margin: 8px 0;
+      color: #374151;
+      line-height: 1.45;
+      white-space: pre-wrap;
+    }
+
+    .question-meta {
+      margin: 8px 0 0 0;
+      font-size: 13px;
+      color: #6b7280;
+    }
+
+    /* Mixed-Color Category Badges */
+    .category-badge {
+      display: inline-block;
+      padding: 3px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #6d28d9;
+      background-color: #ede9fe;
+      border-radius: 999px;
+      margin-right: 6px;
+    }
+
+    .category-badge.cat-education {
+      color: #6d28d9;
+      background-color: #ede9fe;
+    }
+
+    .category-badge.cat-technology {
+      color: #1d4ed8;
+      background-color: #dbeafe;
+    }
+
+    .category-badge.cat-science {
+      color: #047857;
+      background-color: #d1fae5;
+    }
+
+    .category-badge.cat-general {
+      color: #be185d;
+      background-color: #fce7f3;
+    }
+
+    .anon-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #4b5563;
+      background-color: #f3f4f6;
+      border-radius: 999px;
+      margin-left: 4px;
+    }
+
+    .delete-btn {
+      margin-top: 10px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #be123c;
+      background-color: #ffe4e6;
+      border: 1px solid #fecdd3;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .delete-btn:hover {
+      background-color: #fecdd3;
+    }
+
+    /* Answers Section & Reply Form */
+    .answers-section {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid #f3e8ff;
+    }
+
+    .answers-heading {
+      margin: 0 0 8px 0;
+      font-size: 14px;
+      color: #4c1d95;
+    }
+
+    .answers-section .empty-message {
+      margin: 0 0 8px 0;
+      font-size: 14px;
+    }
+
+    .answer-item {
+      background: linear-gradient(90deg, #f5f3ff 0%, #eef2ff 100%);
+      border-left: 3px solid #8b5cf6;
+      color: #1e1b4b;
+      padding: 8px 12px;
+      margin-bottom: 8px;
+      border-radius: 6px;
+      font-size: 14px;
+      line-height: 1.4;
+      white-space: pre-wrap;
+    }
+
+    .answer-author {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #6d28d9;
+      margin-bottom: 2px;
+    }
+
+    .answer-author.is-anon {
+      color: #4b5563;
+    }
+
+    .answer-form {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .answer-actions-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .post-answer-btn {
+      padding: 7px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #ffffff;
+      background: linear-gradient(135deg, #7c3aed, #6366f1);
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .post-answer-btn:hover {
+      opacity: 0.92;
+    }
+  </style>
 </head>
 <body>
-  <div class="app">
-    <!-- Top Navigation -->
-    <header class="top-nav">
-      <div class="nav-left">
-        <div class="logo">
-          <div class="logo-icon">A</div>
-          <span>Askly</span>
-        </div>
+  <!-- Floating Question Marks Background -->
+  <div id="floating-bg" class="floating-bg" aria-hidden="true"></div>
+
+  <main class="container">
+    <!-- Top Header -->
+    <header>
+      <div>
+        <h1>Askly</h1>
+        <p>Student Q&amp;A Board</p>
       </div>
-      <div class="nav-right" id="auth-area">
-        <!-- Filled by JS -->
+      <div id="header-actions" class="header-actions hidden">
+        <button type="button" id="toggle-profile-btn" class="header-btn">My Profile</button>
+        <button type="button" id="logout-btn" class="header-btn logout-btn">Log Out</button>
       </div>
     </header>
 
-    <main class="main-content">
-      <!-- Auth Modal -->
-      <div id="auth-modal" class="modal hidden">
-        <div class="modal-content auth-modal">
-          <button id="close-modal" class="close-btn">&times;</button>
+    <!-- Authentication Section (Log In / Sign Up) -->
+    <section id="auth-section" class="card-box">
+      <div class="auth-tabs">
+        <button type="button" id="tab-login" class="auth-tab active">Log In</button>
+        <button type="button" id="tab-signup" class="auth-tab">Sign Up</button>
+      </div>
 
-          <!-- Login View -->
-          <div id="login-view" class="auth-view">
-            <div class="auth-header">
-              <h2>Welcome back!</h2>
-              <p>Log in to continue your learning journey</p>
-            </div>
-            <form id="login-form">
-              <div class="form-group">
-                <label>Username</label>
-                <input type="text" id="login-username" placeholder="Enter your username" required>
-              </div>
-              <div class="form-group">
-                <label>Password</label>
-                <input type="password" id="login-password" placeholder="Enter your password" required>
-              </div>
-              <p id="login-error" class="error-text"></p>
-              <button type="submit" class="btn btn-primary btn-block">Log In</button>
-            </form>
-            <p class="switch-auth">Don't have an account? <a href="#" id="show-register">Sign up</a></p>
-          </div>
+      <!-- Log In Form -->
+      <form id="login-form" class="stacked-form" novalidate>
+        <h2>Welcome Back</h2>
+        <div>
+          <label for="login-email">Email</label>
+          <input type="email" id="login-email" placeholder="student@example.com">
+        </div>
+        <div>
+          <label for="login-password">Password</label>
+          <input type="password" id="login-password" placeholder="Enter your password">
+        </div>
+        <p id="login-error" class="error-text" role="alert" aria-live="polite"></p>
+        <button type="submit" class="primary-btn">Log In</button>
+      </form>
 
-          <!-- Register View -->
-          <div id="register-view" class="auth-view hidden">
-            <div class="auth-header">
-              <h2>Create your account</h2>
-              <p>Join as a Student or Teacher</p>
-            </div>
-            <form id="register-form">
-              <div class="form-group">
-                <label>Username</label>
-                <input type="text" id="reg-username" placeholder="Choose a username" required>
-              </div>
-              <div class="form-group">
-                <label>Password</label>
-                <input type="password" id="reg-password" placeholder="At least 4 characters" minlength="4" required>
-              </div>
-              <div class="form-group">
-                <label>Display Name <span class="optional">(optional)</span></label>
-                <input type="text" id="reg-display" placeholder="How others will see you">
-              </div>
-              <div class="form-group">
-                <label>I am a...</label>
-                <div class="role-options">
-                  <label class="role-option">
-                    <input type="radio" name="role" value="student" checked>
-                    <div class="role-card student">
-                      <span class="role-icon">🎓</span>
-                      <span>Student</span>
-                    </div>
-                  </label>
-                  <label class="role-option">
-                    <input type="radio" name="role" value="teacher">
-                    <div class="role-card teacher">
-                      <span class="role-icon">👩‍🏫</span>
-                      <span>Teacher</span>
-                    </div>
-                  </label>
-                </div>
-              </div>
-              <p id="register-error" class="error-text"></p>
-              <button type="submit" class="btn btn-primary btn-block">Create Account</button>
-            </form>
-            <p class="switch-auth">Already have an account? <a href="#" id="show-login">Log in</a></p>
-          </div>
+      <!-- Sign Up Form -->
+      <form id="signup-form" class="stacked-form hidden" novalidate>
+        <h2>Create Student Account</h2>
+        <div>
+          <label for="signup-name">Full Name</label>
+          <input type="text" id="signup-name" placeholder="e.g., Juan Dela Cruz">
+        </div>
+        <div>
+          <label for="signup-email">Email</label>
+          <input type="email" id="signup-email" placeholder="student@example.com">
+        </div>
+        <div>
+          <label for="signup-course">Course / Year Level</label>
+          <input type="text" id="signup-course" placeholder="e.g., BSIT - 1st Year">
+        </div>
+        <div>
+          <label for="signup-password">Password</label>
+          <input type="password" id="signup-password" placeholder="Create a password (min 4 characters)">
+        </div>
+        <p id="signup-error" class="error-text" role="alert" aria-live="polite"></p>
+        <button type="submit" class="primary-btn">Sign Up</button>
+      </form>
+    </section>
+
+    <!-- Profile Section (Toggleable when logged in) -->
+    <section id="profile-section" class="card-box hidden">
+      <h2>Student Profile</h2>
+      <div class="profile-header">
+        <div id="profile-avatar" class="avatar-circle">S</div>
+        <div class="profile-info">
+          <h3 id="profile-display-name">Student Name</h3>
+          <p id="profile-display-email">student@example.com</p>
         </div>
       </div>
 
-      <!-- Profile Section -->
-      <section id="profile-section" class="card profile-section hidden">
-        <div class="section-header">
-          <h2>My Profile</h2>
+      <div class="profile-stats">
+        <div class="stat-pill">
+          <strong id="stat-questions">0</strong>
+          <span>Questions Asked</span>
         </div>
-        <div class="profile-grid">
-          <div class="profile-info">
-            <div class="avatar" id="profile-avatar">A</div>
-            <div>
-              <h3 id="profile-display-name">User</h3>
-              <p class="username">@<span id="profile-username"></span></p>
-              <span id="profile-role" class="role-badge"></span>
-            </div>
-          </div>
-          <div class="stats-row">
-            <div class="stat-card">
-              <div class="stat-number" id="profile-questions-count">0</div>
-              <div class="stat-label">Questions</div>
-            </div>
-          </div>
+        <div class="stat-pill">
+          <strong id="stat-answers">0</strong>
+          <span>Answers Posted</span>
         </div>
-        <button id="logout-btn" class="btn btn-outline-danger">Log Out</button>
-      </section>
+      </div>
 
-      <!-- Ask Question -->
-      <section class="card">
-        <div class="section-header">
-          <h2>Ask a Question</h2>
+      <form id="profile-form" class="stacked-form" novalidate>
+        <div>
+          <label for="profile-name-input">Display Name</label>
+          <input type="text" id="profile-name-input">
         </div>
-
-        <div id="ask-login-prompt" class="login-prompt hidden">
-          <div class="prompt-content">
-            <span class="prompt-icon">🔒</span>
-            <div>
-              <strong>Login required</strong>
-              <p>Please <a href="#" class="open-login">log in</a> to ask a question.</p>
-            </div>
-          </div>
+        <div>
+          <label for="profile-course-input">Course / Year Level</label>
+          <input type="text" id="profile-course-input" placeholder="e.g., BSIT - 1st Year">
         </div>
+        <div>
+          <label for="profile-bio-input">Bio (Optional)</label>
+          <textarea id="profile-bio-input" rows="2" placeholder="Tell classmates what subjects you enjoy..."></textarea>
+        </div>
+        <p id="profile-message" class="success-text" role="status" aria-live="polite"></p>
+        <button type="submit" class="primary-btn">Save Profile</button>
+      </form>
+    </section>
 
-        <form id="question-form" class="hidden">
-          <div class="form-group">
+    <!-- Main App Section (Visible when logged in) -->
+    <div id="app-content" class="hidden">
+      <section class="ask-section">
+        <h2>Ask a Question</h2>
+        <form id="question-form" class="stacked-form" novalidate>
+          <div>
             <label for="question-title">Question Title</label>
-            <input type="text" id="question-title" placeholder="What's your question?" required>
+            <input type="text" id="question-title" required placeholder="e.g., What is the difference between HTML and CSS?">
           </div>
-          <div class="form-group">
-            <label for="question-details">Details <span class="optional">(optional)</span></label>
-            <textarea id="question-details" rows="3" placeholder="Add more context or examples..."></textarea>
+
+          <div>
+            <label for="question-details">Details (Optional)</label>
+            <textarea id="question-details" rows="3" placeholder="Add extra context, code, or examples..."></textarea>
           </div>
-          <div class="form-group">
+
+          <div>
             <label for="question-category">Category</label>
             <select id="question-category">
-              <option value="Education">📚 Education</option>
-              <option value="Technology">💻 Technology</option>
-              <option value="Science">🔬 Science</option>
-              <option value="General">🌐 General</option>
-            </select>
-          </div>
-          <div class="form-group anonymous-option">
-            <label class="checkbox-label">
-              <input type="checkbox" id="question-anonymous">
-              <span>Post as Anonymous</span>
-            </label>
-          </div>
-          <p id="error-message" class="error-text"></p>
-          <button type="submit" class="btn btn-primary">Post Question</button>
-        </form>
-      </section>
-
-      <!-- Feed -->
-      <section class="card">
-        <div class="section-header">
-          <h2>Question Feed</h2>
-        </div>
-
-        <div class="filters">
-          <div class="form-group">
-            <input type="search" id="search-input" placeholder="🔍 Search questions...">
-          </div>
-          <div class="form-group">
-            <select id="category-filter">
-              <option value="All">All Categories</option>
               <option value="Education">Education</option>
               <option value="Technology">Technology</option>
               <option value="Science">Science</option>
               <option value="General">General</option>
             </select>
           </div>
-        </div>
 
-        <div id="question-feed"></div>
+          <label class="checkbox-label" for="question-anonymous">
+            <input type="checkbox" id="question-anonymous">
+            Post anonymously (hide my name on this question)
+          </label>
+
+          <p id="error-message" class="error-text" role="alert" aria-live="polite"></p>
+          <button type="submit" class="primary-btn">Submit Question</button>
+        </form>
       </section>
-    </main>
-  </div>
 
-  <script src="script.js"></script>
+      <section class="feed-section">
+        <h2>Question Feed</h2>
+        <label for="search-input">Search Questions</label>
+        <input type="search" id="search-input" placeholder="Search by keyword in title or details...">
+
+        <label for="category-filter">Filter by Category</label>
+        <select id="category-filter">
+          <option value="All">All Categories</option>
+          <option value="Education">Education</option>
+          <option value="Technology">Technology</option>
+          <option value="Science">Science</option>
+          <option value="General">General</option>
+        </select>
+
+        <div id="question-feed" aria-live="polite"></div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    // 0. Floating Question Marks Background Generator
+    (function initFloatingQuestionMarks() {
+      const bgContainer = document.getElementById("floating-bg");
+      if (!bgContainer) return;
+
+      const colors = ["#7c3aed", "#6366f1", "#ec4899", "#8b5cf6", "#3b82f6", "#10b981"];
+      const count = 18;
+
+      for (let i = 0; i < count; i++) {
+        const span = document.createElement("span");
+        span.className = "floating-q";
+        span.textContent = "?";
+
+        const size = Math.floor(Math.random() * 34) + 22; // 22px to 55px
+        const left = Math.random() * 96; // 0% to 96%
+        const duration = (Math.random() * 12 + 12).toFixed(1); // 12s to 24s
+        const delay = (-Math.random() * 20).toFixed(1); // start mid-animation immediately
+        const color = colors[i % colors.length];
+        const maxOpacity = (Math.random() * 0.1 + 0.12).toFixed(2); // 0.12 to 0.22
+
+        span.style.fontSize = size + "px";
+        span.style.left = left + "%";
+        span.style.color = color;
+        span.style.animationDuration = duration + "s";
+        span.style.animationDelay = delay + "s";
+        span.style.setProperty("--max-opacity", maxOpacity);
+
+        bgContainer.appendChild(span);
+      }
+    })();
+
+    // 1. DOM References - Auth & Profile
+    const headerActions = document.getElementById("header-actions");
+    const toggleProfileBtn = document.getElementById("toggle-profile-btn");
+    const logoutBtn = document.getElementById("logout-btn");
+
+    const authSection = document.getElementById("auth-section");
+    const tabLogin = document.getElementById("tab-login");
+    const tabSignup = document.getElementById("tab-signup");
+    const loginForm = document.getElementById("login-form");
+    const loginEmail = document.getElementById("login-email");
+    const loginPassword = document.getElementById("login-password");
+    const loginError = document.getElementById("login-error");
+
+    const signupForm = document.getElementById("signup-form");
+    const signupName = document.getElementById("signup-name");
+    const signupEmail = document.getElementById("signup-email");
+    const signupCourse = document.getElementById("signup-course");
+    const signupPassword = document.getElementById("signup-password");
+    const signupError = document.getElementById("signup-error");
+
+    const profileSection = document.getElementById("profile-section");
+    const profileAvatar = document.getElementById("profile-avatar");
+    const profileDisplayName = document.getElementById("profile-display-name");
+    const profileDisplayEmail = document.getElementById("profile-display-email");
+    const statQuestions = document.getElementById("stat-questions");
+    const statAnswers = document.getElementById("stat-answers");
+    const profileForm = document.getElementById("profile-form");
+    const profileNameInput = document.getElementById("profile-name-input");
+    const profileCourseInput = document.getElementById("profile-course-input");
+    const profileBioInput = document.getElementById("profile-bio-input");
+    const profileMessage = document.getElementById("profile-message");
+
+    // 2. DOM References - Q&A App
+    const appContent = document.getElementById("app-content");
+    const questionForm = document.getElementById("question-form");
+    const titleInput = document.getElementById("question-title");
+    const detailsInput = document.getElementById("question-details");
+    const categorySelect = document.getElementById("question-category");
+    const anonymousCheckbox = document.getElementById("question-anonymous");
+    const errorMessage = document.getElementById("error-message");
+    const searchInput = document.getElementById("search-input");
+    const categoryFilter = document.getElementById("category-filter");
+    const questionFeed = document.getElementById("question-feed");
+
+    // 3. Storage Helpers & State
+    function loadJSON(key, fallback) {
+      try {
+        const saved = JSON.parse(localStorage.getItem(key));
+        return saved !== null ? saved : fallback;
+      } catch (error) {
+        return fallback;
+      }
+    }
+
+    let users = loadJSON("askly_users", []);
+    if (!Array.isArray(users)) users = [];
+
+    let currentUserEmail = localStorage.getItem("askly_current_user") || "";
+
+    let questions = loadJSON("askly_questions", []);
+    if (!Array.isArray(questions)) questions = [];
+
+    function saveUsers() {
+      localStorage.setItem("askly_users", JSON.stringify(users));
+    }
+
+    function saveQuestions() {
+      localStorage.setItem("askly_questions", JSON.stringify(questions));
+    }
+
+    function getCurrentUser() {
+      return users.find(function (u) {
+        return u.email === currentUserEmail;
+      }) || null;
+    }
+
+    // 4. Auth Tab Switching
+    tabLogin.addEventListener("click", function () {
+      tabLogin.classList.add("active");
+      tabSignup.classList.remove("active");
+      loginForm.classList.remove("hidden");
+      signupForm.classList.add("hidden");
+      loginError.textContent = "";
+      signupError.textContent = "";
+    });
+
+    tabSignup.addEventListener("click", function () {
+      tabSignup.classList.add("active");
+      tabLogin.classList.remove("active");
+      signupForm.classList.remove("hidden");
+      loginForm.classList.add("hidden");
+      loginError.textContent = "";
+      signupError.textContent = "";
+    });
+
+    // 5. Sign Up & Log In Handlers
+    signupForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+      const name = signupName.value.trim();
+      const email = signupEmail.value.trim().toLowerCase();
+      const course = signupCourse.value.trim();
+      const password = signupPassword.value;
+
+      if (name === "" || email === "" || password === "") {
+        signupError.textContent = "Please fill in your name, email, and password.";
+        return;
+      }
+
+      if (password.length < 4) {
+        signupError.textContent = "Password must be at least 4 characters.";
+        return;
+      }
+
+      const existingUser = users.find(function (u) {
+        return u.email === email;
+      });
+
+      if (existingUser) {
+        signupError.textContent = "An account with this email already exists. Please log in.";
+        return;
+      }
+
+      const newUser = {
+        name: name,
+        email: email,
+        course: course || "Student",
+        bio: "",
+        password: password,
+      };
+
+      users.push(newUser);
+      saveUsers();
+
+      currentUserEmail = email;
+      localStorage.setItem("askly_current_user", currentUserEmail);
+      signupForm.reset();
+      signupError.textContent = "";
+      updateUIForAuth();
+    });
+
+    loginForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+      const email = loginEmail.value.trim().toLowerCase();
+      const password = loginPassword.value;
+
+      if (email === "" || password === "") {
+        loginError.textContent = "Please enter both email and password.";
+        return;
+      }
+
+      const matchedUser = users.find(function (u) {
+        return u.email === email && u.password === password;
+      });
+
+      if (!matchedUser) {
+        loginError.textContent = "Invalid email or password.";
+        return;
+      }
+
+      currentUserEmail = matchedUser.email;
+      localStorage.setItem("askly_current_user", currentUserEmail);
+      loginForm.reset();
+      loginError.textContent = "";
+      updateUIForAuth();
+    });
+
+    logoutBtn.addEventListener("click", function () {
+      currentUserEmail = "";
+      localStorage.removeItem("askly_current_user");
+      profileSection.classList.add("hidden");
+      updateUIForAuth();
+    });
+
+    // 6. Profile Toggle & Update
+    toggleProfileBtn.addEventListener("click", function () {
+      profileSection.classList.toggle("hidden");
+      profileMessage.textContent = "";
+      if (!profileSection.classList.contains("hidden")) {
+        renderProfile();
+      }
+    });
+
+    profileForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+      const user = getCurrentUser();
+      if (!user) return;
+
+      const updatedName = profileNameInput.value.trim();
+      if (updatedName === "") {
+        profileMessage.className = "error-text";
+        profileMessage.textContent = "Display name cannot be empty.";
+        return;
+      }
+
+      user.name = updatedName;
+      user.course = profileCourseInput.value.trim() || "Student";
+      user.bio = profileBioInput.value.trim();
+      saveUsers();
+
+      profileMessage.className = "success-text";
+      profileMessage.textContent = "Profile updated!";
+      toggleProfileBtn.textContent = user.name.split(" ")[0] + "'s Profile";
+      renderProfile();
+    });
+
+    function renderProfile() {
+      const user = getCurrentUser();
+      if (!user) return;
+
+      profileAvatar.textContent = user.name.charAt(0).toUpperCase();
+      profileDisplayName.textContent = `${user.name} (${user.course || "Student"})`;
+      profileDisplayEmail.textContent = user.email;
+
+      profileNameInput.value = user.name;
+      profileCourseInput.value = user.course || "";
+      profileBioInput.value = user.bio || "";
+
+      // Calculate user's questions & answers count (including anonymous posts)
+      const userQuestionsCount = questions.filter(function (q) {
+        return q.authorEmail === user.email;
+      }).length;
+
+      let userAnswersCount = 0;
+      questions.forEach(function (q) {
+        const list = Array.isArray(q.answers) ? q.answers : [];
+        list.forEach(function (ans) {
+          if (typeof ans === "object" && ans.authorEmail === user.email) {
+            userAnswersCount++;
+          }
+        });
+      });
+
+      statQuestions.textContent = userQuestionsCount;
+      statAnswers.textContent = userAnswersCount;
+    }
+
+    function updateUIForAuth() {
+      const user = getCurrentUser();
+      if (user) {
+        authSection.classList.add("hidden");
+        headerActions.classList.remove("hidden");
+        appContent.classList.remove("hidden");
+        toggleProfileBtn.textContent = user.name.split(" ")[0] + "'s Profile";
+        renderProfile();
+        renderQuestions();
+      } else {
+        authSection.classList.remove("hidden");
+        headerActions.classList.add("hidden");
+        profileSection.classList.add("hidden");
+        appContent.classList.add("hidden");
+      }
+    }
+
+    // 7. Question & Answer CRUD
+    function deleteQuestion(id) {
+      questions = questions.filter(function (q) {
+        return q.id !== id;
+      });
+      saveQuestions();
+      renderProfile();
+      renderQuestions();
+    }
+
+    function addAnswer(questionId, answerText, isAnonymous) {
+      const targetQuestion = questions.find(function (q) {
+        return q.id === questionId;
+      });
+      if (!targetQuestion) return;
+
+      if (!Array.isArray(targetQuestion.answers)) {
+        targetQuestion.answers = [];
+      }
+
+      const user = getCurrentUser();
+      targetQuestion.answers.push({
+        text: answerText,
+        authorName: isAnonymous ? "Anonymous" : (user ? user.name : "Student"),
+        authorEmail: user ? user.email : "",
+        isAnonymous: Boolean(isAnonymous),
+      });
+
+      saveQuestions();
+      renderProfile();
+      renderQuestions();
+    }
+
+    questionForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+      const title = titleInput.value.trim();
+      const details = detailsInput.value.trim();
+      const isAnonymous = anonymousCheckbox.checked;
+
+      if (title === "") {
+        errorMessage.textContent = "Please enter a question title";
+        return;
+      }
+
+      errorMessage.textContent = "";
+      const user = getCurrentUser();
+
+      const newQuestion = {
+        id: Date.now(),
+        title: title,
+        details: details,
+        category: categorySelect.value,
+        authorName: isAnonymous ? "Anonymous" : (user ? user.name : "Student"),
+        authorEmail: user ? user.email : "",
+        isAnonymous: isAnonymous,
+        answers: [],
+      };
+
+      questions.unshift(newQuestion);
+      saveQuestions();
+      questionForm.reset();
+      renderProfile();
+      renderQuestions();
+    });
+
+    searchInput.addEventListener("input", function () {
+      renderQuestions();
+    });
+
+    categoryFilter.addEventListener("change", function () {
+      renderQuestions();
+    });
+
+    // 8. Feed Rendering
+    function renderQuestions() {
+      questionFeed.innerHTML = "";
+
+      if (questions.length === 0) {
+        const emptyEl = document.createElement("p");
+        emptyEl.className = "empty-message";
+        emptyEl.textContent = "No questions posted yet.";
+        questionFeed.appendChild(emptyEl);
+        return;
+      }
+
+      const query = searchInput.value.trim().toLowerCase();
+      const selectedCategory = categoryFilter.value;
+
+      const filteredQuestions = questions.filter(function (q) {
+        const titleMatch = q.title.toLowerCase().includes(query);
+        const detailsMatch = (q.details || "").toLowerCase().includes(query);
+        const keywordMatch = titleMatch || detailsMatch;
+
+        const categoryMatch =
+          selectedCategory === "All" || q.category === selectedCategory;
+
+        return keywordMatch && categoryMatch;
+      });
+
+      if (filteredQuestions.length === 0) {
+        const noMatchEl = document.createElement("p");
+        noMatchEl.className = "empty-message";
+        noMatchEl.textContent = "No matching questions found.";
+        questionFeed.appendChild(noMatchEl);
+        return;
+      }
+
+      const currentUser = getCurrentUser();
+
+      filteredQuestions.forEach(function (q) {
+        const answersList = Array.isArray(q.answers) ? q.answers : [];
+
+        const card = document.createElement("article");
+        card.className = "question-card";
+
+        const titleEl = document.createElement("h3");
+        titleEl.textContent = q.title;
+        card.appendChild(titleEl);
+
+        if (q.details) {
+          const detailsEl = document.createElement("p");
+          detailsEl.className = "question-details";
+          detailsEl.textContent = q.details;
+          card.appendChild(detailsEl);
+        }
+
+        const metaEl = document.createElement("p");
+        metaEl.className = "question-meta";
+
+        const categoryName = q.category || "General";
+        const badgeEl = document.createElement("span");
+        badgeEl.className =
+          "category-badge cat-" + categoryName.toLowerCase();
+        badgeEl.textContent = categoryName;
+
+        const displayAuthor = q.isAnonymous ? "Anonymous" : (q.authorName || "Student");
+        const answerLabel = answersList.length === 1 ? "answer" : "answers";
+        const countText = document.createTextNode(
+          `• Asked by ${displayAuthor} • ${answersList.length} ${answerLabel}`
+        );
+        metaEl.append(badgeEl, countText);
+
+        if (q.isAnonymous) {
+          const anonBadge = document.createElement("span");
+          anonBadge.className = "anon-pill";
+          anonBadge.textContent = "Anonymous";
+          metaEl.appendChild(anonBadge);
+        }
+
+        card.appendChild(metaEl);
+
+        // Allow author to delete their own question (even if posted anonymously)
+        if (!q.authorEmail || (currentUser && q.authorEmail === currentUser.email)) {
+          const deleteBtn = document.createElement("button");
+          deleteBtn.type = "button";
+          deleteBtn.className = "delete-btn";
+          deleteBtn.textContent = "Delete";
+          deleteBtn.addEventListener("click", function () {
+            deleteQuestion(q.id);
+          });
+          card.appendChild(deleteBtn);
+        }
+
+        const answersSection = document.createElement("div");
+        answersSection.className = "answers-section";
+
+        const answersHeading = document.createElement("h4");
+        answersHeading.className = "answers-heading";
+        answersHeading.textContent = `Answers (${answersList.length})`;
+        answersSection.appendChild(answersHeading);
+
+        if (answersList.length === 0) {
+          const noAnswersEl = document.createElement("p");
+          noAnswersEl.className = "empty-message";
+          noAnswersEl.textContent = "No answers yet. Be the first to reply!";
+          answersSection.appendChild(noAnswersEl);
+        } else {
+          answersList.forEach(function (answerItem) {
+            const answerEl = document.createElement("div");
+            answerEl.className = "answer-item";
+
+            const isObject = typeof answerItem === "object" && answerItem !== null;
+            const isAnonReply = isObject && answerItem.isAnonymous;
+            const authorLabel = document.createElement("span");
+            authorLabel.className = "answer-author" + (isAnonReply ? " is-anon" : "");
+            authorLabel.textContent = isObject
+              ? (isAnonReply ? "Anonymous" : (answerItem.authorName || "Student"))
+              : "Student";
+
+            const bodyText = document.createTextNode(
+              isObject ? answerItem.text : answerItem
+            );
+
+            answerEl.append(authorLabel, bodyText);
+            answersSection.appendChild(answerEl);
+          });
+        }
+
+        const answerForm = document.createElement("form");
+        answerForm.className = "answer-form";
+
+        const answerInput = document.createElement("input");
+        answerInput.type = "text";
+        answerInput.className = "answer-input";
+        answerInput.placeholder = "Write a helpful answer...";
+        answerInput.setAttribute("aria-label", "Answer for " + q.title);
+
+        const answerError = document.createElement("p");
+        answerError.className = "error-text";
+        answerError.setAttribute("role", "alert");
+
+        const actionsRow = document.createElement("div");
+        actionsRow.className = "answer-actions-row";
+
+        const postBtn = document.createElement("button");
+        postBtn.type = "submit";
+        postBtn.className = "post-answer-btn";
+        postBtn.textContent = "Post Answer";
+
+        const anonReplyLabel = document.createElement("label");
+        anonReplyLabel.className = "checkbox-label";
+
+        const anonReplyCheckbox = document.createElement("input");
+        anonReplyCheckbox.type = "checkbox";
+        anonReplyLabel.append(anonReplyCheckbox, document.createTextNode("Reply anonymously"));
+
+        actionsRow.append(postBtn, anonReplyLabel);
+
+        answerForm.addEventListener("submit", function (event) {
+          event.preventDefault();
+          const trimmedAnswer = answerInput.value.trim();
+
+          if (trimmedAnswer === "") {
+            answerError.textContent = "Please enter an answer";
+            return;
+          }
+
+          answerError.textContent = "";
+          addAnswer(q.id, trimmedAnswer, anonReplyCheckbox.checked);
+        });
+
+        answerForm.append(answerInput, answerError, actionsRow);
+        answersSection.appendChild(answerForm);
+
+        card.appendChild(answersSection);
+        questionFeed.appendChild(card);
+      });
+    }
+
+    // 9. Initialize App
+    updateUIForAuth();
+  </script>
 </body>
 </html>
