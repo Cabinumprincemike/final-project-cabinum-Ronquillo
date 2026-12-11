@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Askly - Student Q&amp;A</title>
+  <title>Askly - Student &amp; Teacher Q&amp;A</title>
   <style>
     /* Page & Layout */
     body {
@@ -172,6 +172,46 @@
       border-color: transparent;
     }
 
+    /* Role Selector Pills (Student vs Teacher) */
+    .role-selector {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .role-option {
+      flex: 1;
+      position: relative;
+    }
+
+    .role-option input[type="radio"] {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .role-option label {
+      display: block;
+      text-align: center;
+      padding: 9px 10px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #4c1d95;
+      background-color: #faf5ff;
+      border: 1px solid #d8b4fe;
+      border-radius: 8px;
+      cursor: pointer;
+      margin: 0;
+      transition: all 0.15s ease;
+    }
+
+    .role-option input[type="radio"]:checked + label {
+      color: #ffffff;
+      background: linear-gradient(135deg, #7c3aed, #ec4899);
+      border-color: transparent;
+      box-shadow: 0 2px 6px rgba(124, 58, 237, 0.2);
+    }
+
     /* Forms & Inputs */
     .stacked-form {
       display: flex;
@@ -288,12 +328,38 @@
       margin: 0;
       color: #2e1065;
       font-size: 18px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
     }
 
     .profile-info p {
       margin: 3px 0 0 0;
       font-size: 14px;
       color: #6b7280;
+    }
+
+    .role-badge {
+      display: inline-block;
+      padding: 2px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .role-badge.role-teacher {
+      color: #047857;
+      background-color: #d1fae5;
+      border: 1px solid #6ee7b7;
+    }
+
+    .role-badge.role-student {
+      color: #6d28d9;
+      background-color: #ede9fe;
+      border: 1px solid #c4b5fd;
     }
 
     .profile-stats {
@@ -407,6 +473,17 @@
       margin-left: 4px;
     }
 
+    .teacher-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #047857;
+      background-color: #d1fae5;
+      border-radius: 999px;
+      margin-left: 4px;
+    }
+
     .delete-btn {
       margin-top: 10px;
       padding: 6px 12px;
@@ -453,6 +530,11 @@
       white-space: pre-wrap;
     }
 
+    .answer-item.teacher-answer {
+      background: linear-gradient(90deg, #ecfdf5 0%, #f5f3ff 100%);
+      border-left: 3px solid #10b981;
+    }
+
     .answer-author {
       display: block;
       font-size: 12px;
@@ -463,6 +545,10 @@
 
     .answer-author.is-anon {
       color: #4b5563;
+    }
+
+    .answer-author.is-teacher {
+      color: #047857;
     }
 
     .answer-form {
@@ -505,7 +591,7 @@
     <header>
       <div>
         <h1>Askly</h1>
-        <p>Student Q&amp;A Board</p>
+        <p>Student &amp; Teacher Q&amp;A Board</p>
       </div>
       <div id="header-actions" class="header-actions hidden">
         <button type="button" id="toggle-profile-btn" class="header-btn">My Profile</button>
@@ -513,7 +599,7 @@
       </div>
     </header>
 
-    <!-- Authentication Section (Log In / Sign Up) -->
+    <!-- Authentication Section (Log In / Sign Up for Students & Teachers) -->
     <section id="auth-section" class="card-box">
       <div class="auth-tabs">
         <button type="button" id="tab-login" class="auth-tab active">Log In</button>
@@ -524,6 +610,19 @@
       <form id="login-form" class="stacked-form" novalidate>
         <h2>Welcome Back</h2>
         <div>
+          <label>Sign in as</label>
+          <div class="role-selector">
+            <div class="role-option">
+              <input type="radio" id="login-role-student" name="login-role" value="Student" checked>
+              <label for="login-role-student">Student</label>
+            </div>
+            <div class="role-option">
+              <input type="radio" id="login-role-teacher" name="login-role" value="Teacher">
+              <label for="login-role-teacher">Teacher</label>
+            </div>
+          </div>
+        </div>
+        <div>
           <label for="login-email">Email</label>
           <input type="email" id="login-email" placeholder="student@example.com">
         </div>
@@ -532,12 +631,25 @@
           <input type="password" id="login-password" placeholder="Enter your password">
         </div>
         <p id="login-error" class="error-text" role="alert" aria-live="polite"></p>
-        <button type="submit" class="primary-btn">Log In</button>
+        <button type="submit" id="login-submit-btn" class="primary-btn">Log In as Student</button>
       </form>
 
       <!-- Sign Up Form -->
       <form id="signup-form" class="stacked-form hidden" novalidate>
-        <h2>Create Student Account</h2>
+        <h2 id="signup-heading">Create Student Account</h2>
+        <div>
+          <label>Register as</label>
+          <div class="role-selector">
+            <div class="role-option">
+              <input type="radio" id="signup-role-student" name="signup-role" value="Student" checked>
+              <label for="signup-role-student">Student</label>
+            </div>
+            <div class="role-option">
+              <input type="radio" id="signup-role-teacher" name="signup-role" value="Teacher">
+              <label for="signup-role-teacher">Teacher</label>
+            </div>
+          </div>
+        </div>
         <div>
           <label for="signup-name">Full Name</label>
           <input type="text" id="signup-name" placeholder="e.g., Juan Dela Cruz">
@@ -547,7 +659,7 @@
           <input type="email" id="signup-email" placeholder="student@example.com">
         </div>
         <div>
-          <label for="signup-course">Course / Year Level</label>
+          <label for="signup-course" id="signup-course-label">Course / Year Level</label>
           <input type="text" id="signup-course" placeholder="e.g., BSIT - 1st Year">
         </div>
         <div>
@@ -555,18 +667,21 @@
           <input type="password" id="signup-password" placeholder="Create a password (min 4 characters)">
         </div>
         <p id="signup-error" class="error-text" role="alert" aria-live="polite"></p>
-        <button type="submit" class="primary-btn">Sign Up</button>
+        <button type="submit" id="signup-submit-btn" class="primary-btn">Sign Up as Student</button>
       </form>
     </section>
 
     <!-- Profile Section (Toggleable when logged in) -->
     <section id="profile-section" class="card-box hidden">
-      <h2>Student Profile</h2>
+      <h2 id="profile-section-heading">User Profile</h2>
       <div class="profile-header">
         <div id="profile-avatar" class="avatar-circle">S</div>
         <div class="profile-info">
-          <h3 id="profile-display-name">Student Name</h3>
-          <p id="profile-display-email">student@example.com</p>
+          <h3>
+            <span id="profile-display-name">User Name</span>
+            <span id="profile-role-badge" class="role-badge role-student">Student</span>
+          </h3>
+          <p id="profile-display-email">user@example.com</p>
         </div>
       </div>
 
@@ -587,12 +702,12 @@
           <input type="text" id="profile-name-input">
         </div>
         <div>
-          <label for="profile-course-input">Course / Year Level</label>
+          <label for="profile-course-input" id="profile-course-label">Course / Year Level</label>
           <input type="text" id="profile-course-input" placeholder="e.g., BSIT - 1st Year">
         </div>
         <div>
           <label for="profile-bio-input">Bio (Optional)</label>
-          <textarea id="profile-bio-input" rows="2" placeholder="Tell classmates what subjects you enjoy..."></textarea>
+          <textarea id="profile-bio-input" rows="2" placeholder="Share what subjects you study or teach..."></textarea>
         </div>
         <p id="profile-message" class="success-text" role="status" aria-live="polite"></p>
         <button type="submit" class="primary-btn">Save Profile</button>
@@ -667,12 +782,12 @@
         span.className = "floating-q";
         span.textContent = "?";
 
-        const size = Math.floor(Math.random() * 34) + 22; // 22px to 55px
-        const left = Math.random() * 96; // 0% to 96%
-        const duration = (Math.random() * 12 + 12).toFixed(1); // 12s to 24s
-        const delay = (-Math.random() * 20).toFixed(1); // start mid-animation immediately
+        const size = Math.floor(Math.random() * 34) + 22;
+        const left = Math.random() * 96;
+        const duration = (Math.random() * 12 + 12).toFixed(1);
+        const delay = (-Math.random() * 20).toFixed(1);
         const color = colors[i % colors.length];
-        const maxOpacity = (Math.random() * 0.1 + 0.12).toFixed(2); // 0.12 to 0.22
+        const maxOpacity = (Math.random() * 0.1 + 0.12).toFixed(2);
 
         span.style.fontSize = size + "px";
         span.style.left = left + "%";
@@ -694,25 +809,34 @@
     const tabLogin = document.getElementById("tab-login");
     const tabSignup = document.getElementById("tab-signup");
     const loginForm = document.getElementById("login-form");
+    const loginRoleInputs = document.querySelectorAll('input[name="login-role"]');
     const loginEmail = document.getElementById("login-email");
     const loginPassword = document.getElementById("login-password");
+    const loginSubmitBtn = document.getElementById("login-submit-btn");
     const loginError = document.getElementById("login-error");
 
     const signupForm = document.getElementById("signup-form");
+    const signupHeading = document.getElementById("signup-heading");
+    const signupRoleInputs = document.querySelectorAll('input[name="signup-role"]');
     const signupName = document.getElementById("signup-name");
     const signupEmail = document.getElementById("signup-email");
+    const signupCourseLabel = document.getElementById("signup-course-label");
     const signupCourse = document.getElementById("signup-course");
     const signupPassword = document.getElementById("signup-password");
+    const signupSubmitBtn = document.getElementById("signup-submit-btn");
     const signupError = document.getElementById("signup-error");
 
     const profileSection = document.getElementById("profile-section");
+    const profileSectionHeading = document.getElementById("profile-section-heading");
     const profileAvatar = document.getElementById("profile-avatar");
     const profileDisplayName = document.getElementById("profile-display-name");
+    const profileRoleBadge = document.getElementById("profile-role-badge");
     const profileDisplayEmail = document.getElementById("profile-display-email");
     const statQuestions = document.getElementById("stat-questions");
     const statAnswers = document.getElementById("stat-answers");
     const profileForm = document.getElementById("profile-form");
     const profileNameInput = document.getElementById("profile-name-input");
+    const profileCourseLabel = document.getElementById("profile-course-label");
     const profileCourseInput = document.getElementById("profile-course-input");
     const profileBioInput = document.getElementById("profile-bio-input");
     const profileMessage = document.getElementById("profile-message");
@@ -761,7 +885,43 @@
       }) || null;
     }
 
-    // 4. Auth Tab Switching
+    function getSelectedRole(radioNodeList) {
+      for (let i = 0; i < radioNodeList.length; i++) {
+        if (radioNodeList[i].checked) return radioNodeList[i].value;
+      }
+      return "Student";
+    }
+
+    // 4. Role Toggle Labels & Auth Tab Switching
+    loginRoleInputs.forEach(function (radio) {
+      radio.addEventListener("change", function () {
+        const role = getSelectedRole(loginRoleInputs);
+        loginSubmitBtn.textContent = "Log In as " + role;
+        loginEmail.placeholder = role === "Teacher" ? "teacher@school.edu" : "student@example.com";
+        loginError.textContent = "";
+      });
+    });
+
+    signupRoleInputs.forEach(function (radio) {
+      radio.addEventListener("change", function () {
+        const role = getSelectedRole(signupRoleInputs);
+        signupHeading.textContent = "Create " + role + " Account";
+        signupSubmitBtn.textContent = "Sign Up as " + role;
+        if (role === "Teacher") {
+          signupName.placeholder = "e.g., Prof. Maria Santos";
+          signupEmail.placeholder = "teacher@school.edu";
+          signupCourseLabel.textContent = "Subject / Department";
+          signupCourse.placeholder = "e.g., Web Systems & Technologies";
+        } else {
+          signupName.placeholder = "e.g., Juan Dela Cruz";
+          signupEmail.placeholder = "student@example.com";
+          signupCourseLabel.textContent = "Course / Year Level";
+          signupCourse.placeholder = "e.g., BSIT - 1st Year";
+        }
+        signupError.textContent = "";
+      });
+    });
+
     tabLogin.addEventListener("click", function () {
       tabLogin.classList.add("active");
       tabSignup.classList.remove("active");
@@ -783,6 +943,7 @@
     // 5. Sign Up & Log In Handlers
     signupForm.addEventListener("submit", function (event) {
       event.preventDefault();
+      const role = getSelectedRole(signupRoleInputs);
       const name = signupName.value.trim();
       const email = signupEmail.value.trim().toLowerCase();
       const course = signupCourse.value.trim();
@@ -808,9 +969,10 @@
       }
 
       const newUser = {
+        role: role,
         name: name,
         email: email,
-        course: course || "Student",
+        course: course || (role === "Teacher" ? "Faculty" : "Student"),
         bio: "",
         password: password,
       };
@@ -821,12 +983,17 @@
       currentUserEmail = email;
       localStorage.setItem("askly_current_user", currentUserEmail);
       signupForm.reset();
+      signupHeading.textContent = "Create Student Account";
+      signupSubmitBtn.textContent = "Sign Up as Student";
+      signupCourseLabel.textContent = "Course / Year Level";
+      signupCourse.placeholder = "e.g., BSIT - 1st Year";
       signupError.textContent = "";
       updateUIForAuth();
     });
 
     loginForm.addEventListener("submit", function (event) {
       event.preventDefault();
+      const selectedRole = getSelectedRole(loginRoleInputs);
       const email = loginEmail.value.trim().toLowerCase();
       const password = loginPassword.value;
 
@@ -844,9 +1011,17 @@
         return;
       }
 
+      const userRole = matchedUser.role || "Student";
+      if (userRole !== selectedRole) {
+        loginError.textContent =
+          "This account is registered as a " + userRole + ". Please select " + userRole + " above to sign in.";
+        return;
+      }
+
       currentUserEmail = matchedUser.email;
       localStorage.setItem("askly_current_user", currentUserEmail);
       loginForm.reset();
+      loginSubmitBtn.textContent = "Log In as Student";
       loginError.textContent = "";
       updateUIForAuth();
     });
@@ -879,8 +1054,9 @@
         return;
       }
 
+      const role = user.role || "Student";
       user.name = updatedName;
-      user.course = profileCourseInput.value.trim() || "Student";
+      user.course = profileCourseInput.value.trim() || (role === "Teacher" ? "Faculty" : "Student");
       user.bio = profileBioInput.value.trim();
       saveUsers();
 
@@ -894,11 +1070,19 @@
       const user = getCurrentUser();
       if (!user) return;
 
+      const role = user.role || "Student";
+      const isTeacher = role === "Teacher";
+
+      profileSectionHeading.textContent = role + " Profile";
       profileAvatar.textContent = user.name.charAt(0).toUpperCase();
-      profileDisplayName.textContent = `${user.name} (${user.course || "Student"})`;
+      profileDisplayName.textContent = `${user.name} (${user.course || role})`;
+      profileRoleBadge.textContent = role;
+      profileRoleBadge.className = "role-badge " + (isTeacher ? "role-teacher" : "role-student");
       profileDisplayEmail.textContent = user.email;
 
       profileNameInput.value = user.name;
+      profileCourseLabel.textContent = isTeacher ? "Subject / Department" : "Course / Year Level";
+      profileCourseInput.placeholder = isTeacher ? "e.g., Web Systems & Technologies" : "e.g., BSIT - 1st Year";
       profileCourseInput.value = user.course || "";
       profileBioInput.value = user.bio || "";
 
@@ -959,10 +1143,13 @@
       }
 
       const user = getCurrentUser();
+      const role = user ? (user.role || "Student") : "Student";
+
       targetQuestion.answers.push({
         text: answerText,
         authorName: isAnonymous ? "Anonymous" : (user ? user.name : "Student"),
         authorEmail: user ? user.email : "",
+        authorRole: role,
         isAnonymous: Boolean(isAnonymous),
       });
 
@@ -984,6 +1171,7 @@
 
       errorMessage.textContent = "";
       const user = getCurrentUser();
+      const role = user ? (user.role || "Student") : "Student";
 
       const newQuestion = {
         id: Date.now(),
@@ -992,6 +1180,7 @@
         category: categorySelect.value,
         authorName: isAnonymous ? "Anonymous" : (user ? user.name : "Student"),
         authorEmail: user ? user.email : "",
+        authorRole: role,
         isAnonymous: isAnonymous,
         answers: [],
       };
@@ -1085,6 +1274,11 @@
           anonBadge.className = "anon-pill";
           anonBadge.textContent = "Anonymous";
           metaEl.appendChild(anonBadge);
+        } else if (q.authorRole === "Teacher") {
+          const teacherBadge = document.createElement("span");
+          teacherBadge.className = "teacher-pill";
+          teacherBadge.textContent = "Teacher";
+          metaEl.appendChild(teacherBadge);
         }
 
         card.appendChild(metaEl);
@@ -1116,16 +1310,30 @@
           answersSection.appendChild(noAnswersEl);
         } else {
           answersList.forEach(function (answerItem) {
-            const answerEl = document.createElement("div");
-            answerEl.className = "answer-item";
-
             const isObject = typeof answerItem === "object" && answerItem !== null;
             const isAnonReply = isObject && answerItem.isAnonymous;
+            const isTeacherReply = isObject && !isAnonReply && answerItem.authorRole === "Teacher";
+
+            const answerEl = document.createElement("div");
+            answerEl.className = "answer-item" + (isTeacherReply ? " teacher-answer" : "");
+
             const authorLabel = document.createElement("span");
-            authorLabel.className = "answer-author" + (isAnonReply ? " is-anon" : "");
-            authorLabel.textContent = isObject
-              ? (isAnonReply ? "Anonymous" : (answerItem.authorName || "Student"))
-              : "Student";
+            authorLabel.className =
+              "answer-author" +
+              (isAnonReply ? " is-anon" : "") +
+              (isTeacherReply ? " is-teacher" : "");
+
+            if (isObject) {
+              if (isAnonReply) {
+                authorLabel.textContent = "Anonymous";
+              } else if (isTeacherReply) {
+                authorLabel.textContent = (answerItem.authorName || "Teacher") + " • Teacher";
+              } else {
+                authorLabel.textContent = answerItem.authorName || "Student";
+              }
+            } else {
+              authorLabel.textContent = "Student";
+            }
 
             const bodyText = document.createTextNode(
               isObject ? answerItem.text : answerItem
